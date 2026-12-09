@@ -24,6 +24,7 @@ export function SeletorResponsaveis({
   gruposWhatsapp = [],
   grupoName,
   grupoInicial = null,
+  unico = false,
 }: {
   rotulo?: string;
   dica?: string;
@@ -38,6 +39,8 @@ export function SeletorResponsaveis({
   gruposWhatsapp?: Opcao[];
   grupoName?: string;
   grupoInicial?: string | null;
+  // só uma pessoa: escolher outra troca a atual
+  unico?: boolean;
 }) {
   const [grupo, setGrupo] = useState<string | null>(grupoInicial);
   const [interno, setInterno] = useState(inicial);
@@ -46,7 +49,10 @@ export function SeletorResponsaveis({
     setInterno(novos);
     onChange?.(novos);
   };
-  const juntar = (novos: string[]) => mudar([...ids, ...novos.filter((id) => !ids.includes(id))]);
+  const juntar = (novos: string[]) => {
+    const todos = [...ids, ...novos.filter((id) => !ids.includes(id))];
+    mudar(unico ? todos.slice(-1) : todos);
+  };
 
   const nomeDe = new Map(membros.map((m) => [m.id, m.nome]));
   const livres = membros.filter((m) => !ids.includes(m.id));

@@ -222,28 +222,18 @@ export function FormEditarContagem({
               setores={setores}
               dica="Cada um recebe a tarefa e o lembrete; puxam a equipe mesmo com a contagem aberta a todos"
             />
-            <Campo rotulo="Recebe o resultado" dica="Recebe no WhatsApp as quantidades (e o que falta) quando a contagem é enviada">
-              <Select name="resultado_membro_id" defaultValue={contagem?.resultado_membro_id ?? ""}>
-                <option value="">—</option>
-                {membros.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.nome}
-                  </option>
-                ))}
-              </Select>
-            </Campo>
-            {grupos.length > 0 && (
-              <Campo rotulo="Grupo que recebe o resultado" dica="O mesmo resumo da contagem vai para este grupo do WhatsApp assim que ela é enviada">
-                <Select name="resultado_grupo_id" defaultValue={contagem?.resultado_grupo_id ?? ""}>
-                  <option value="">Nenhum grupo</option>
-                  {grupos.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.nome}
-                    </option>
-                  ))}
-                </Select>
-              </Campo>
-            )}
+            <SeletorResponsaveis
+              rotulo="Recebe o resultado"
+              name="resultado_membro_id"
+              inicial={contagem?.resultado_membro_id ? [contagem.resultado_membro_id] : []}
+              membros={membros}
+              vazio="Ninguém"
+              unico
+              gruposWhatsapp={grupos}
+              grupoName="resultado_grupo_id"
+              grupoInicial={contagem?.resultado_grupo_id ?? null}
+              dica="Recebem no WhatsApp as quantidades (e o que falta) quando a contagem é enviada: uma pessoa e/ou um grupo do WhatsApp"
+            />
           </>
         )}
       </Cartao>
