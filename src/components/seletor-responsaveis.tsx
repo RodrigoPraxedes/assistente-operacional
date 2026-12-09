@@ -21,6 +21,9 @@ export function SeletorResponsaveis({
   valor,
   onChange,
   vazio = "Sem responsável",
+  gruposWhatsapp = [],
+  grupoName,
+  grupoInicial = null,
 }: {
   rotulo?: string;
   dica?: string;
@@ -31,7 +34,12 @@ export function SeletorResponsaveis({
   valor?: string[];
   onChange?: (ids: string[]) => void;
   vazio?: string;
+  // grupos reais do WhatsApp (um só); grava em "grupoName" (campo escondido)
+  gruposWhatsapp?: Opcao[];
+  grupoName?: string;
+  grupoInicial?: string | null;
 }) {
+  const [grupo, setGrupo] = useState<string | null>(grupoInicial);
   const [interno, setInterno] = useState(inicial);
   const ids = valor ?? interno;
   const mudar = (novos: string[]) => {
@@ -49,7 +57,23 @@ export function SeletorResponsaveis({
   return (
     <div className="space-y-2">
       <span className="block text-sm font-medium text-slate-700">{rotulo}</span>
+      {grupoName && <input type="hidden" name={grupoName} value={grupo ?? ""} />}
       {name && ids.map((id) => <input key={id} type="hidden" name={name} value={id} />)}
+      {grupo && (
+        <ul className="flex flex-wrap gap-1.5">
+          <li className="inline-flex items-center gap-1 rounded-full bg-blue-50 py-1 pr-1 pl-3 text-sm text-blue-700">
+            Grupo: {gruposWhatsapp.find((g) => g.id === grupo)?.nome ?? "removido"}
+            <button
+              type="button"
+              aria-label="Tirar o grupo"
+              className="rounded-full p-1 text-blue-600 hover:bg-blue-100"
+              onClick={() => setGrupo(null)}
+            >
+              <X size={14} />
+            </button>
+          </li>
+        </ul>
+      )}
       {ids.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5">
           {ids.map((id) => (
@@ -77,20 +101,30 @@ export function SeletorResponsaveis({
           )}
         </ul>
       ) : (
-        <p className="text-sm text-slate-500">{vazio}</p>
+        !grupo && <p className="text-sm text-slate-500">{vazio}</p>
       )}
-      {livres.length > 0 && (
+      {(livres.length > 0 || (gruposWhatsapp.length > 0 && !grupo)) && (
         <Select
           value=""
           aria-label="Adicionar responsável"
           onChange={(e) => {
             const v = e.target.value;
-            if (v === "todos") juntar(membros.map((m) => m.id));
+            if (v.startsWith("grupo:")) setGrupo(v.slice(6));
+            else if (v === "todos") juntar(membros.map((m) => m.id));
             else if (v.startsWith("setor:")) juntar(porSetor.find((s) => `setor:${s.id}` === v)?.pessoas ?? []);
             else if (v) juntar([v]);
           }}
         >
-          <option value="">{ids.length ? "+ Adicionar pessoa" : "+ Escolher responsável"}</option>
+          <option value="">{ids.length || grupo ? "+ Adicionar" : "+ Escolher responsável"}</option>
+          {gruposWhatsapp.length > 0 && !grupo && (
+            <optgroup label="Grupos do WhatsApp">
+              {gruposWhatsapp.map((g) => (
+                <option key={g.id} value={`grupo:${g.id}`}>
+                  {g.nome}
+                </option>
+              ))}
+            </optgroup>
+          )}
           <optgroup label="Pessoas">
             {livres.map((m) => (
               <option key={m.id} value={m.id}>
