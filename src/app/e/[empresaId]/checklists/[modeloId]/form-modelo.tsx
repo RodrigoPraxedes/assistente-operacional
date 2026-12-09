@@ -208,6 +208,18 @@ export function FormModelo({
               dica="Recebem o resumo no WhatsApp quando o check-list é concluído"
             />
           </div>
+          {grupos.length > 0 && (
+            <Campo rotulo="Grupo que recebe o resultado" dica="O mesmo resumo vai para este grupo do WhatsApp quando o check-list é concluído">
+              <Select name="resultado_grupo_id" defaultValue={modelo?.resultado_grupo_id ?? ""}>
+                <option value="">Nenhum grupo</option>
+                {grupos.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.nome}
+                  </option>
+                ))}
+              </Select>
+            </Campo>
+          )}
           <Campo rotulo="Situação">
             <Select name="ativo" defaultValue={String(modelo?.ativo ?? true)}>
               <option value="true">Ativo</option>

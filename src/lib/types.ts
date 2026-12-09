@@ -155,6 +155,8 @@ export interface ChecklistModelo {
   resultado_membro_id: string | null;
   // todos os que recebem o resultado (a primeira é resultado_membro_id)
   resultado_membros: string[];
+  // grupo do WhatsApp que recebe o mesmo resumo
+  resultado_grupo_id: string | null;
   versao: number;
   ativo: boolean;
   created_at: string;

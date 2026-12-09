@@ -57,6 +57,18 @@ export async function salvarModelo(empresaId: string, _: { erro?: string } | und
     if (!grupo) lembreteGrupo = null;
   }
 
+  let resultadoGrupo = txt("resultado_grupo_id");
+  if (resultadoGrupo) {
+    const { data: grupo } = await supabase
+      .from("whatsapp_contatos")
+      .select("id")
+      .eq("id", resultadoGrupo)
+      .eq("empresa_id", empresaId)
+      .eq("tipo", "grupo")
+      .maybeSingle();
+    if (!grupo) resultadoGrupo = null;
+  }
+
   const dados = {
     nome: txt("nome")!,
     descricao: txt("descricao"),
@@ -65,6 +77,7 @@ export async function salvarModelo(empresaId: string, _: { erro?: string } | und
     categoria_id: txt("categoria_id"),
     responsaveis,
     resultado_membros: resultados,
+    resultado_grupo_id: resultadoGrupo,
     lembrete_grupo_id: lembreteGrupo,
     lembrete_so_grupo: !!lembreteGrupo && form.get("lembrete_so_grupo") === "on",
     lembrete_minutos: Number.isInteger(lembrete) && lembrete >= 0 && lembrete <= 720 ? lembrete : 30,
