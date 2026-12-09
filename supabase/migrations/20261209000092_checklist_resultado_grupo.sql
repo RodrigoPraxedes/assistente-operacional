@@ -1,6 +1,7 @@
 -- Check-list: o resultado (resumo ao concluir) também pode ir para um GRUPO do WhatsApp,
 -- além de (ou em vez de) as pessoas de "Recebe o resultado". Mesmo padrão da contagem (mig 86).
--- tg_whatsapp_checklist_enviado: corpo igual ao da migration 67; só entra o grupo no union.
+-- tg_whatsapp_checklist_enviado: corpo igual ao da migration 20261201000091 (PR #206, resumo
+-- do preenchimento); só entra o grupo no union. Aplicar DEPOIS do #206.
 -- Migration idempotente.
 
 alter table public.checklist_modelos
@@ -20,6 +21,8 @@ declare
   v_membros uuid[];
   v_grupo uuid;
   v_conexao uuid;
+  v_itens text;
+  v_proc int;
   r record;
 begin
   select coalesce(a.checklist_auto, false) into v_auto
@@ -29,14 +32,44 @@ begin
   select resultado_membros, resultado_grupo_id into v_membros, v_grupo
   from public.checklist_modelos where id = new.modelo_id;
 
-  v_texto := format(
-    E'*Check-list concluído* ✅\n\n*%s*\nUnidade: %s\nEnviado por: %s às %s%s',
-    new.modelo_nome,
-    coalesce(v_unidade, '-'),
-    new.executor_nome,
-    to_char(new.enviado_em at time zone v_fuso, 'DD/MM HH24:MI'),
-    case when new.qtd_nao > 0 then format(E'\nItens com "Não": %s', new.qtd_nao) else '' end
+  select coalesce(string_agg(
+    case
+      when coalesce(cr.resposta, cr.valor_numero::text, cr.valor_texto) is null then null
+      else
+        (case
+          when cr.problema then '❌'
+          when cr.resposta = 'sim' then '✅'
+          when cr.resposta = 'em_processo' then '⏳'
+          when cr.resposta in ('nao', 'na') then '➖'
+          else '•'
+        end) || ' ' || cr.item_texto || ': ' ||
+        (case
+          when cr.tipo_resposta = 'sim_nao' then
+            case cr.resposta when 'sim' then 'Sim' when 'nao' then 'Não' when 'em_processo' then 'Em processo' else 'N/A' end
+          when cr.tipo_resposta = 'numero' then coalesce(cr.valor_numero::text, '-')
+          else coalesce(cr.valor_texto, '-')
+        end) ||
+        coalesce(' (' || cr.observacao || ')', '')
+    end, E'\n' order by cr.ordem), ''),
+    count(*) filter (where cr.resposta = 'em_processo')
+  into v_itens, v_proc
+  from public.checklist_respostas cr where cr.execucao_id = new.id;
+
+  v_texto := concat_ws(E'\n',
+    '*Check-list concluído* ✅',
+    '',
+    format('*%s* — %s', new.modelo_nome, coalesce(v_unidade, '-')),
+    format('Por %s em %s', new.executor_nome, to_char(new.enviado_em at time zone v_fuso, 'DD/MM HH24:MI')),
+    case when new.qtd_nao > 0 then format('⚠️ %s item(ns) com problema', new.qtd_nao)
+         when v_proc = 0 then 'Tudo certo ✅' end,
+    case when v_proc > 0 then format('⏳ %s item(ns) em processo', v_proc) end,
+    case when v_itens <> '' then E'\n' || v_itens end,
+    case when nullif(trim(new.observacao), '') is not null then E'\nObs.: ' || trim(new.observacao) end
   );
+  -- limite do WhatsApp: corta a lista e manda ver o resto no link
+  if length(v_texto) > 3000 then
+    v_texto := left(v_texto, 2900) || E'\n… (lista completa no link)';
+  end if;
 
   -- conexão preferida da unidade (a real vem antes do Ensaio)
   v_conexao := public.whatsapp_conexao_para(new.empresa_id, new.unidade_id);
