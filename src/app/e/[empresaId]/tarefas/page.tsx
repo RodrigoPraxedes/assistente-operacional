@@ -4,7 +4,8 @@ import { getContexto } from "@/lib/contexto";
 import { hojeNoFuso, horaLocalParaUtc } from "@/lib/formato";
 import { ORIGENS, type Origem, type Status, type Tarefa } from "@/lib/types";
 import { linkWhatsApp, mensagemTarefa } from "@/lib/whatsapp";
-import { Aviso, Input, LinkBotao, Select, Titulo } from "@/components/ui";
+import { Aviso, LinkBotao, Select, Titulo } from "@/components/ui";
+import { BuscaTarefas } from "./busca-tarefas";
 import { Kanban } from "./kanban";
 import { TrocarVisao, type Visao } from "./trocar-visao";
 
@@ -73,7 +74,6 @@ export default async function PaginaTarefas({
     .limit(500);
   // check-list se repete várias vezes ao dia: concluído sai do quadro e da lista (fica na Central de Check-lists)
   if (recorte !== "concluidas_hoje") consulta = consulta.or("origem.not.in.(checklist,contagem),concluida_em.is.null");
-  if (busca) consulta = consulta.or(`titulo.ilike.%${busca}%,descricao.ilike.%${busca}%`);
   if (filtros.origem) consulta = consulta.eq("origem", filtros.origem);
   if (filtros.unidade) consulta = consulta.eq("unidade_id", filtros.unidade);
   if (filtros.minhas) consulta = consulta.contains("responsaveis", [membro.id]);
@@ -94,6 +94,15 @@ export default async function PaginaTarefas({
   // Projeto (PMLP): mostra só a etapa da vez de cada plano (a de menor ordem ainda aberta);
   // as demais continuam guardadas e aparecem na tela do plano
   let tarefas = tarefasBrutas;
+  // busca sem acento e sem diferença de maiúsculas ("nao" acha "Não"), feita aqui porque o ilike do banco não ignora acentos
+  if (busca && tarefas) {
+    const norm = (t: string | null) => (t ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    const termos = norm(busca).split(/\s+/).filter(Boolean);
+    tarefas = tarefas.filter((t) => {
+      const texto = `${norm(t.titulo)} ${norm(t.descricao)}`;
+      return termos.every((x) => texto.includes(x));
+    });
+  }
   const idsPlanos = [...new Set((tarefas ?? []).filter((t) => t.origem === "plano").map((t) => t.origem_id as string))];
   if (idsPlanos.length) {
     const { data: abertas } = await supabase
@@ -183,14 +192,7 @@ export default async function PaginaTarefas({
       {filtros.editada && <Aviso tipo="sucesso">Tarefa atualizada.</Aviso>}
 
       <form className="mb-4 flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          name="q"
-          defaultValue={busca}
-          placeholder="Pesquisar tarefas"
-          aria-label="Pesquisar tarefas"
-          className="!w-full !py-1.5 text-sm"
-        />
+        <BuscaTarefas inicial={busca} />
         <Select name="origem" defaultValue={filtros.origem ?? ""} className="!w-auto min-w-0 flex-1 !py-1.5 text-sm">
           <option value="">Todos os módulos</option>
           {(Object.keys(ORIGENS) as Origem[]).map((o) => (
