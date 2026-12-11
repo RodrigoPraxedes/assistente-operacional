@@ -71,9 +71,14 @@ export function montarTrajetoria({
         data: formatarData(c.created_at, fuso).split("/").reverse().join("-"),
         ordem: c.created_at,
         titulo: `Chamado #${c.numero}: ${c.tarefas.titulo}`,
-        detalhe: [s?.nome, PRIORIDADES[c.prioridade].rotulo, c.tarefas.concluida_em && `concluído em ${formatarData(c.tarefas.concluida_em, fuso)}`]
+        detalhe: [
+          [s?.nome, PRIORIDADES[c.prioridade].rotulo, c.tarefas.concluida_em && `concluído em ${formatarData(c.tarefas.concluida_em, fuso)}`]
+            .filter(Boolean)
+            .join(" · "),
+          c.solucao?.trim() && `Solução: ${c.solucao.trim()}`,
+        ]
           .filter(Boolean)
-          .join(" · "),
+          .join("\n"),
         valor: brl(c.custo),
         por: c.aberto_por_nome,
         link: `/e/${empresaId}/chamados/${c.tarefa_id}`,
