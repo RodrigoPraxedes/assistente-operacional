@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 import { Input } from "@/components/ui";
 
-// Campo de pesquisa que filtra enquanto digita (espera 300 ms de pausa) e mantém os outros filtros da URL.
+// Campo de pesquisa que filtra enquanto digita (espera 500 ms de pausa) e mantém os outros filtros da URL.
 export function BuscaTarefas({ inicial }: { inicial: string }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -21,7 +21,7 @@ export function BuscaTarefas({ inicial }: { inicial: string }) {
       else params.delete("q");
       const qs = params.toString();
       startTransition(() => router.replace(qs ? `?${qs}` : window.location.pathname, { scroll: false }));
-    }, 300);
+    }, 500);
   }
 
   return (

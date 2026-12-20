@@ -260,6 +260,7 @@ export function Kanban({
         {preenchivel(t) && (
           <Link
             href={linkPreencher(empresaId, t)}
+            prefetch={false}
             title={t.origem === "contagem" ? "Abrir contagem" : "Abrir check-list"}
             aria-label={`Abrir "${t.titulo}"`}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700"
@@ -313,7 +314,7 @@ export function Kanban({
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
-                      <Link href={linkDe(empresaId, t)} className="font-medium text-slate-900 hover:text-blue-700">
+                      <Link href={linkDe(empresaId, t)} prefetch={false} className="font-medium text-slate-900 hover:text-blue-700">
                         {t.titulo}
                       </Link>
                       <div className="mt-1 flex flex-wrap gap-1">{etiquetasDe(t)}</div>
@@ -372,7 +373,7 @@ export function Kanban({
                         onContextMenu={(e) => toque?.id === t.id && e.preventDefault()}
                         className={`select-none rounded-lg border p-3 text-sm shadow-sm [-webkit-touch-callout:none] ${atrasada(t) ? "border-2 border-l-[6px] border-red-500 bg-red-50" : "border-slate-200 bg-superficie"} ${podeMover ? "cursor-grab" : ""} ${toque?.id === t.id ? "opacity-40" : ""}`}
                       >
-                        <Link href={linkDe(empresaId, t)} className="font-medium text-slate-900 hover:text-blue-700">
+                        <Link href={linkDe(empresaId, t)} prefetch={false} className="font-medium text-slate-900 hover:text-blue-700">
                           {t.titulo}
                         </Link>
                         <div className="mt-1 flex flex-wrap gap-1">{etiquetasDe(t)}</div>
