@@ -425,7 +425,7 @@ export default async function PaginaPainel({
               <ul className="space-y-2">
                 {execucoesComNao!.map((e) => (
                   <li key={e.id}>
-                    <Link href={`${base}/checklists/execucoes/${e.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-slate-100">
+                    <Link href={`${base}/checklists/execucoes/${e.id}`} prefetch={false} className="block rounded-lg px-2 py-1.5 hover:bg-slate-100">
                       <span className="flex items-center justify-between gap-2 text-sm">
                         <span className="min-w-0 break-words font-medium text-slate-900">{e.modelo_nome}</span>
                         <Etiqueta cor="#dc2626">{e.qtd_nao} {e.qtd_nao === 1 ? "problema" : "problemas"}</Etiqueta>
@@ -472,7 +472,7 @@ export default async function PaginaPainel({
                   const dias = diasAberto(c.created_at);
                   return (
                     <li key={c.tarefa_id}>
-                      <Link href={`${base}/chamados/${c.tarefa_id}`} className="flex items-center justify-between gap-2 px-1 py-2 text-sm hover:bg-slate-100">
+                      <Link href={`${base}/chamados/${c.tarefa_id}`} prefetch={false} className="flex items-center justify-between gap-2 px-1 py-2 text-sm hover:bg-slate-100">
                         <span className="min-w-0 truncate">
                           <span className="text-slate-500">#{c.numero}</span> {c.tarefas.titulo}
                           {c.equipamento_id && nomeEquip.get(c.equipamento_id) && (
@@ -499,7 +499,7 @@ export default async function PaginaPainel({
             <ul className="divide-y divide-slate-200">
               {proximosAlertas.map(({ a, proxima, faltam }) => (
                 <li key={a.id}>
-                  <Link href={`${base}/alertas/${a.id}`} className="flex items-center justify-between gap-2 px-1 py-2 text-sm hover:bg-slate-100">
+                  <Link href={`${base}/alertas/${a.id}`} prefetch={false} className="flex items-center justify-between gap-2 px-1 py-2 text-sm hover:bg-slate-100">
                     <span className="min-w-0 truncate">
                       <Etiqueta>Vencimento</Etiqueta> {a.nome}
                     </span>
@@ -513,7 +513,7 @@ export default async function PaginaPainel({
                 const atrasada = !!t.prazo && new Date(t.prazo).getTime() < agoraMs;
                 return (
                   <li key={t.id}>
-                    <Link href={`${base}/planos/${t.origem_id}`} className="flex items-center justify-between gap-2 px-1 py-2 text-sm hover:bg-slate-100">
+                    <Link href={`${base}/planos/${t.origem_id}`} prefetch={false} className="flex items-center justify-between gap-2 px-1 py-2 text-sm hover:bg-slate-100">
                       <span className="min-w-0 truncate">
                         <Etiqueta>Projeto</Etiqueta> {t.titulo}
                       </span>

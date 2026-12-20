@@ -155,7 +155,7 @@ export default async function PaginaChecklists({
             <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-superficie">
               {execucoes!.map((e) => (
                 <li key={e.id}>
-                  <Link href={`${base}/execucoes/${e.id}`} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm hover:bg-slate-50">
+                  <Link href={`${base}/execucoes/${e.id}`} prefetch={false} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm hover:bg-slate-50">
                     <span>
                       <span className="font-medium">{e.modelo_nome}</span>
                       <span className="text-slate-500">

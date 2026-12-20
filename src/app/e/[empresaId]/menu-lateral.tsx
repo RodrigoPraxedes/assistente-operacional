@@ -155,6 +155,7 @@ export function MenuLateral({ base, empresa, membro, veConfig, veAdmin, veWhatsA
             <Link
               key={i.href}
               href={i.href}
+              prefetch={false}
               aria-current={ativo ? "page" : undefined}
               title={curto ? i.rotulo : undefined}
               className={`flex min-h-11 items-center gap-3 rounded-[10px] text-sm transition-colors duration-150 min-[900px]:min-h-9 ${curto ? "justify-center px-0" : "px-3"} ${
